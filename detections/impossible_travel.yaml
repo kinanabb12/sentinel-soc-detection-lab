@@ -1,0 +1,46 @@
+id: 7a1f0c52-3b0e-4b64-9a51-0d7c5e2f1a04
+name: Impossible travel between successful sign-ins
+version: 1.0.0
+kind: Scheduled
+status: Available
+description: |
+  Two consecutive successful sign-ins are further apart than an airliner could travel in the time.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: 1h
+queryPeriod: 1d
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - InitialAccess
+relevantTechniques:
+  - T1078
+query: |
+  let maxSpeedKmh = 900;
+  let minDistanceKm = 500;
+  SigninLogs
+  | where ResultType == "0"
+  | extend Latitude = todouble(LocationDetails.geoCoordinates.latitude),
+      Longitude = todouble(LocationDetails.geoCoordinates.longitude)
+  | where isnotnull(Latitude) and isnotnull(Longitude)
+  | sort by UserPrincipalName asc, TimeGenerated asc
+  | extend PreviousUser = prev(UserPrincipalName), PreviousTime = prev(TimeGenerated),
+      PreviousIP = prev(IPAddress), PreviousCountry = prev(Location),
+      PreviousLatitude = prev(Latitude), PreviousLongitude = prev(Longitude)
+  | where UserPrincipalName == PreviousUser
+  | extend DistanceKm = geo_distance_2points(Longitude, Latitude, PreviousLongitude, PreviousLatitude) / 1000.0,
+      Hours = (TimeGenerated - PreviousTime) / 1h
+  | where DistanceKm >= minDistanceKm and DistanceKm > maxSpeedKmh * Hours
+  | project TimeGenerated, UserPrincipalName, IPAddress, Location, PreviousTime, PreviousIP, PreviousCountry, DistanceKm, Hours
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserPrincipalName
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress

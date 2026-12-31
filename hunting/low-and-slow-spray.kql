@@ -1,0 +1,11 @@
+// Hunt for password sprays that stay under the hourly rule threshold.
+// Run by hand over several days; too noisy to schedule without tuning.
+SigninLogs
+| where TimeGenerated between (datetime(2026-11-02) .. datetime(2026-11-09))
+| where ResultType == "50126"
+| summarize Users = make_set(UserPrincipalName, 500), FailureCount = count(),
+    FirstFailure = min(TimeGenerated), LastFailure = max(TimeGenerated)
+    by IPAddress, bin(TimeGenerated, 1d)
+| extend UserCount = array_length(Users), FailuresPerUser = todouble(FailureCount) / array_length(Users)
+| where UserCount >= 8 and FailuresPerUser <= 2
+| order by UserCount desc

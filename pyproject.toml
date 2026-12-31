@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-soc-detection-lab"
+version = "0.1.0"
+description = "Tested Microsoft Sentinel detection rules on synthetic identity logs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["PyYAML>=6,<7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

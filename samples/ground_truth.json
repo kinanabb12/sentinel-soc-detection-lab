@@ -1,0 +1,76 @@
+[
+  {
+    "id": "S1",
+    "kind": "malicious",
+    "expected_rules": [
+      "brute_force",
+      "success_after_failures",
+      "impossible_travel",
+      "privileged_role"
+    ],
+    "entity": "maya.patel@contoso.example",
+    "start": "2026-11-04T11:41:00Z",
+    "end": "2026-11-04T11:58:24Z",
+    "note": "Account takeover and privilege escalation"
+  },
+  {
+    "id": "S2",
+    "kind": "malicious",
+    "expected_rules": [
+      "password_spray"
+    ],
+    "entity": "198.51.100.23",
+    "start": "2026-11-05T08:05:00Z",
+    "end": "2026-11-05T08:31:00Z",
+    "note": "Password spray, no account compromised"
+  },
+  {
+    "id": "S3",
+    "kind": "malicious",
+    "expected_rules": [
+      "password_spray"
+    ],
+    "entity": "198.51.100.77",
+    "start": "2026-11-07T00:10:00Z",
+    "end": "2026-11-07T07:30:00Z",
+    "note": "Low-and-slow password spray"
+  },
+  {
+    "id": "B1",
+    "kind": "benign",
+    "expected_rules": [],
+    "entity": "hugo.martin@contoso.example",
+    "start": "2026-11-03T06:30:00Z",
+    "end": "2026-11-03T06:33:00Z",
+    "note": "Forgotten password"
+  },
+  {
+    "id": "B2",
+    "kind": "benign",
+    "expected_rules": [],
+    "entity": "elena.rossi@contoso.example",
+    "start": "2026-11-05T07:30:00Z",
+    "end": "2026-11-05T11:30:00Z",
+    "note": "Corporate VPN exit in another country"
+  },
+  {
+    "id": "B3",
+    "kind": "benign",
+    "expected_rules": [],
+    "entity": "grace.njeri@contoso.example",
+    "start": "2026-11-07T09:00:00Z",
+    "end": "2026-11-07T09:00:00Z",
+    "note": "Genuine business travel"
+  },
+  {
+    "id": "B4",
+    "kind": "benign",
+    "expected_rules": [
+      "privileged_role"
+    ],
+    "entity": "it.admin@contoso.example",
+    "start": "2026-11-03T09:15:00Z",
+    "end": "2026-11-03T09:15:00Z",
+    "note": "Approved role change (benign positive)"
+  }
+]

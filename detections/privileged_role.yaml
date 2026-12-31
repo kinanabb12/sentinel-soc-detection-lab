@@ -1,0 +1,46 @@
+id: 7a1f0c52-3b0e-4b64-9a51-0d7c5e2f1a05
+name: Privileged directory role assigned
+version: 1.0.0
+kind: Scheduled
+status: Available
+description: |
+  A highly privileged Microsoft Entra role is granted to an account.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - AuditLogs
+queryFrequency: 1h
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1098.003
+query: |
+  let privilegedRoles = dynamic(["Global Administrator", "Privileged Role Administrator", "Security Administrator", "Exchange Administrator"]);
+  AuditLogs
+  | where OperationName == "Add member to role" and Result =~ "success"
+  | mv-expand Target = TargetResources
+  | mv-expand Change = Target.modifiedProperties
+  | where tostring(Change.displayName) == "Role.DisplayName"
+  | extend RoleName = trim('"', tostring(Change.newValue))
+  | where RoleName in (privilegedRoles)
+  | extend Actor = tostring(InitiatedBy.user.userPrincipalName), ActorIP = tostring(InitiatedBy.user.ipAddress),
+      TargetUser = tostring(Target.userPrincipalName)
+  | project TimeGenerated, RoleName, Actor, ActorIP, TargetUser
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Actor
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: TargetUser
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: ActorIP

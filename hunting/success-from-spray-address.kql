@@ -1,0 +1,6 @@
+// After a spray alert: did any account sign in successfully from the same address?
+let sprayAddress = "198.51.100.23";
+SigninLogs
+| where IPAddress == sprayAddress and ResultType == "0"
+| project TimeGenerated, UserPrincipalName, AppDisplayName, Location, UserAgent
+| order by TimeGenerated asc

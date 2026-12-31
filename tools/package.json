@@ -1,0 +1,7 @@
+{
+  "name": "validate-kql",
+  "private": true,
+  "description": "Checks the detection and hunting queries with Microsoft's own KQL parser",
+  "scripts": { "validate": "node validate_kql.js" },
+  "dependencies": { "@kusto/language-service-next": "12.4.1" }
+}

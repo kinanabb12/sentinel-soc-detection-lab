@@ -1,0 +1,46 @@
+id: 7a1f0c52-3b0e-4b64-9a51-0d7c5e2f1a02
+name: Successful sign-in after repeated failures
+version: 1.0.0
+kind: Scheduled
+status: Available
+description: |
+  A sign-in succeeds from an address that had just failed repeatedly for the same account.
+severity: High
+requiredDataConnectors:
+  - connectorId: AzureActiveDirectory
+    dataTypes:
+      - SigninLogs
+queryFrequency: 1h
+queryPeriod: 2h
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - CredentialAccess
+  - InitialAccess
+relevantTechniques:
+  - T1110
+  - T1078
+query: |
+  let failureThreshold = 10;
+  let lookback = 1h;
+  let failures = SigninLogs
+      | where ResultType == "50126"
+      | project FailureTime = TimeGenerated, UserPrincipalName, IPAddress;
+  SigninLogs
+  | where ResultType == "0"
+  | project SuccessTime = TimeGenerated, UserPrincipalName, IPAddress, AppDisplayName
+  | join kind=inner failures on UserPrincipalName, IPAddress
+  | where FailureTime between ((SuccessTime - lookback) .. SuccessTime)
+  | summarize FailureCount = count(), FirstFailure = min(FailureTime)
+      by UserPrincipalName, IPAddress, SuccessTime, AppDisplayName
+  | where FailureCount >= failureThreshold
+  | summarize arg_min(SuccessTime, FailureCount, FirstFailure, AppDisplayName) by UserPrincipalName, IPAddress
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: UserPrincipalName
+  - entityType: IP
+    fieldMappings:
+      - identifier: Address
+        columnName: IPAddress
